@@ -1,0 +1,50 @@
+# Copy this file to terraform.tfvars and fill in the values
+# cp terraform.tfvars.example terraform.tfvars
+
+############################
+# Required
+############################
+
+aws_region  = "ap-south-1"
+environment = "prod"
+
+# Existing infrastructure — deploy into your existing VPC and ALB
+vpc_id             = "vpc-xxxxxxxxx"
+private_subnet_ids = ["subnet-xxxxxxxx", "subnet-xxxxxxxx"]
+
+# Existing ALB — SupplyShield adds host-based listener rules, not new listeners
+alb_arn                = "arn:aws:elasticloadbalancing:region:account:loadbalancer/app/your-alb/xxxxxxxxxx"
+alb_https_listener_arn = "arn:aws:elasticloadbalancing:region:account:listener/app/your-alb/xxxxxxxxxx/xxxxxxxxxx"
+alb_security_group_id  = "sg-xxxxxxxxx"
+
+# GitHub App
+github_org                  = "your-org"
+github_app_id               = "your-app-id"
+github_app_installation_id  = "your-installation-id"
+github_app_private_key_path = "../etc/secrets/github_app_private_key.pem"
+
+############################
+# Optional — Adjust as needed
+############################
+
+# Database
+# db_instance_class      = "db.t3.medium"
+# db_multi_az            = false
+# db_allocated_storage   = 50
+
+# ECS resource allocation
+# daemon_cpu               = 2048   # 2 vCPU
+# daemon_memory            = 8192   # 8 GB
+# daemon_ephemeral_storage = 50     # 50 GB disk for repo cloning
+# scancodeio_cpu           = 2048
+# scancodeio_memory        = 4096
+# web_cpu                  = 512
+# web_memory               = 1024
+
+# Integrations
+# slack_webhook_url = "https://hooks.slack.com/services/..."
+# jira_url          = "https://your-org.atlassian.net"
+# jira_user         = "you@example.com"
+# jira_token        = "your-jira-api-token"
+# go_private        = "github.com/your-org/*"
+# excluded_repos    = "org/repo-to-skip"

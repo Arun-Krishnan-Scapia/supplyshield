@@ -1,0 +1,9 @@
+# Local state and secrets — never commit these
+.terraform/
+.terraform.tfstate.lock.info
+terraform.tfstate
+terraform.tfstate.*
+terraform.tfvars
+terraform.tfvars.backup
+tfplan
+*.tfplan
