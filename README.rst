@@ -398,6 +398,7 @@ The following diagram illustrates the architecture of SupplyShield:
 ^^^^^^^^^^^^^^^
 
 - Akhil Mahendra
+- Arun Krishnan
 - Hritik Vijay
 - Rahul Sunder
 - Roshan Kumar
