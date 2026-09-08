@@ -37,7 +37,8 @@ github_app_private_key_path = "../etc/secrets/github_app_private_key.pem"
 # daemon_memory            = 8192   # 8 GB
 # daemon_ephemeral_storage = 50     # 50 GB disk for repo cloning
 # scancodeio_cpu           = 2048
-# scancodeio_memory        = 4096
+# scancodeio_memory        = 8192  # keep high relative to worker count below; scan pipelines are memory-heavy
+# scancodeio_workers       = 3     # too many workers on limited memory causes OOM kills under load
 # web_cpu                  = 512
 # web_memory               = 1024
 

@@ -145,13 +145,13 @@ variable "scancodeio_cpu" {
 variable "scancodeio_memory" {
   description = "Memory in MiB for the ScanCode.io task"
   type        = number
-  default     = 4096
+  default     = 8192
 }
 
 variable "scancodeio_workers" {
-  description = "Number of gunicorn workers for ScanCode.io"
+  description = "Number of gunicorn workers for ScanCode.io. Keep this proportional to scancodeio_cpu/scancodeio_memory: ScanCode.io's scan pipelines are memory-heavy per request, so too many workers on a small task will trigger OOM kills under load."
   type        = number
-  default     = 8
+  default     = 3
 }
 
 variable "web_cpu" {
