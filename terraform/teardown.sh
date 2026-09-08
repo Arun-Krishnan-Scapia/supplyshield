@@ -1,6 +1,9 @@
 #!/bin/bash
 set -e
 
+# Run from this script's own directory (terraform/) regardless of caller's cwd
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
 echo ""
 echo "  ╔═══════════════════════════════════════╗"
 echo "  ║      SupplyShield Teardown             ║"
@@ -30,12 +33,12 @@ confirm() {
     esac
 }
 
-if [ ! -f terraform/terraform.tfvars ]; then
+if [ ! -f terraform.tfvars ]; then
     echo -e "${YELLOW}No terraform.tfvars found. Nothing to tear down.${NC}"
     exit 1
 fi
 
-AWS_REGION=$(grep 'aws_region' terraform/terraform.tfvars | head -1 | sed 's/.*= *"\(.*\)"/\1/')
+AWS_REGION=$(grep 'aws_region' terraform.tfvars | head -1 | sed 's/.*= *"\(.*\)"/\1/')
 AWS_REGION="${AWS_REGION:-ap-south-1}"
 
 echo -e "${RED}WARNING: This will permanently delete SupplyShield resources:${NC}"
@@ -73,9 +76,7 @@ echo ""
 
 # Scale down ECS services first
 echo -e "${GREEN}Scaling down ECS services...${NC}"
-cd terraform
 CLUSTER=$(terraform output -raw ecs_cluster_name 2>/dev/null || echo "")
-cd ..
 if [ -n "$CLUSTER" ]; then
     for svc in daemon web scancodeio purldb crons; do
         aws ecs update-service --cluster "$CLUSTER" --service "$svc" \
@@ -90,9 +91,7 @@ fi
 # Empty S3 bucket (including versioned objects)
 echo ""
 echo -e "${GREEN}Emptying S3 bucket...${NC}"
-cd terraform
 BUCKET=$(terraform output -raw s3_bucket_name 2>/dev/null || echo "")
-cd ..
 if [ -n "$BUCKET" ]; then
     python3 -c "
 import boto3
@@ -108,10 +107,8 @@ fi
 
 # Delete ECR images
 echo ""
-cd terraform
 PROJECT=$(grep 'project_name' terraform.tfvars | head -1 | sed 's/.*= *"\(.*\)"/\1/')
 PROJECT="${PROJECT:-supplyshield}"
-cd ..
 if [ "$KEEP_IMAGES" = true ]; then
     echo -e "${GREEN}Skipping ECR cleanup (--keep-images).${NC}"
 else
@@ -149,31 +146,26 @@ fi
 echo ""
 if [ "$KEEP_DB" = true ]; then
     echo -e "${GREEN}Removing RDS from Terraform state (keeping database)...${NC}"
-    cd terraform
     terraform state rm aws_db_instance.main 2>/dev/null || true
     terraform state rm aws_secretsmanager_secret.db_password 2>/dev/null || true
     terraform state rm aws_secretsmanager_secret_version.db_password 2>/dev/null || true
     terraform state rm aws_db_subnet_group.main 2>/dev/null || true
     terraform state rm aws_db_parameter_group.main 2>/dev/null || true
     terraform state rm aws_security_group.rds 2>/dev/null || true
-    cd ..
     echo "  RDS will be preserved."
 fi
 
 if [ "$KEEP_IMAGES" = true ]; then
     echo -e "${GREEN}Removing ECR repositories from Terraform state (keeping images)...${NC}"
-    cd terraform
     for repo in daemon web scancodeio purldb crons; do
         terraform state rm "aws_ecr_lifecycle_policy.services[\"$repo\"]" 2>/dev/null || true
         terraform state rm "aws_ecr_repository.services[\"$repo\"]" 2>/dev/null || true
     done
-    cd ..
     echo "  ECR repositories and images will be preserved."
 fi
 
 echo ""
 echo -e "${GREEN}Running terraform destroy...${NC}"
-cd terraform
 terraform destroy
 
 # Force-delete secrets (skip recovery window so setup.sh can recreate them)
@@ -195,8 +187,6 @@ for secret_name in $SECRETS_TO_DELETE; do
         --force-delete-without-recovery --region "$AWS_REGION" 2>/dev/null && \
         echo "  Force-deleted: ${secret_name}" || true
 done
-
-cd ..
 
 echo ""
 echo -e "${GREEN}═══════════════════════════════════════${NC}"

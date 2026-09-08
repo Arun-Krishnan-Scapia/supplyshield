@@ -191,6 +191,18 @@ All services should show as "Up" or "Healthy". You can also access:
 - ScanCode.io: http://localhost:8002
 - PurlDB API: http://localhost:8003
 
+☁️ AWS Deployment (Terraform)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+For production deployments on AWS ECS Fargate, SupplyShield also ships Terraform-based infrastructure alongside interactive ``setup.sh`` / ``terraform/teardown.sh`` wizard scripts. These provision RDS Postgres, ECR, ALB routing, SQS, a GitHub App webhook Lambda, and Secrets Manager, and support fast ``--keep-db``/``--keep-images`` teardown cycles for iterating on infrastructure changes without rebuilding images or losing scan data.
+
+.. code-block:: bash
+
+   ./setup.sh              # interactive deploy wizard
+   ./terraform/teardown.sh # tear down all AWS resources
+
+See `terraform/README.md <terraform/README.md>`_ for prerequisites, resource sizing, and CI/CD integration details.
+
 📖 Usage Guide
 ^^^^^^^^^^^^^^
 
